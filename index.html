@@ -3,10 +3,123 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人网站</title>
+    <title>仓库文件目录</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            margin: 40px auto;
+            max-width: 800px;
+            padding: 0 20px;
+            background-color: #f6f8fa;
+            color: #24292e;
+        }
+        h1 {
+            border-bottom: 1px solid #eaecef;
+            padding-bottom: 0.3em;
+            font-size: 24px;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+            background: #fff;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+        }
+        li {
+            padding: 12px 16px;
+            border-bottom: 1px solid #e1e4e6;
+            display: flex;
+            align-items: center;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        li:hover {
+            background-color: #f6f8fa;
+        }
+        a {
+            color: #0366d6;
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 8px;
+        }
+        a:hover {
+            text-decoration: underline;
+        }
+        .icon {
+            font-size: 18px;
+            width: 20px;
+            text-align: center;
+        }
+        .error {
+            color: #cb2431;
+            background: #ffeef0;
+            padding: 15px;
+            border-radius: 6px;
+            border: 1px solid #f97583;
+        }
+    </style>
 </head>
 <body>
-    <h1>Hello, GitHub Pages!</h1>
-    <p>如果看到这段文字，说明我的网页已经成功部署啦！🎉</p>
+
+    <h1 id="title">项目文件目录</h1>
+    <ul id="file-list">
+        <li>正在加载文件列表...</li>
+    </ul>
+
+    <script>
+        // ==================== 【必须要修改的地方】 ====================
+        const username = '02Hwx';   // 替换为你的 GitHub 用户名
+        const repo = 'Spirit-donk';       // 替换为你的 仓库名称
+        // ============================================================
+
+        const fileListElement = document.getElementById('file-list');
+        document.getElementById('title').innerText = `${repo} 仓库文件目录`;
+
+        async function loadFiles() {
+            try {
+                // 调用 GitHub API 获取根目录文件
+                const response = await fetch(`https://api.github.com/repos/${username}/${repo}/contents/`);
+                
+                if (!response.ok) {
+                    throw new Error('无法获取文件，请检查用户名和仓库名是否正确，或仓库是否为公开仓库。');
+                }
+
+                const files = await response.json();
+                fileListElement.innerHTML = ''; // 清空加载提示
+
+                // 过滤掉 index.html 自身（不想过滤可以删掉这行）
+                const filteredFiles = files.filter(file => file.name !== 'index.html');
+
+                if (filteredFiles.length === 0) {
+                    fileListElement.innerHTML = '<li>该仓库中没有其他文件。</li>';
+                    return;
+                }
+
+                files.forEach(file => {
+                    const li = document.createElement('li');
+                    
+                    // 判断是文件夹还是文件，赋予不同的图标
+                    const isDir = file.type === 'dir';
+                    const icon = isDir ? '📁' : '📄';
+                    
+                    // 生成文件的在线预览链接
+                    // 如果是普通文件，点击直接跳转到 GitHub Pages 对应的文件路径
+                    // 如果是文件夹，静态网页无法直接打开，则跳转到 GitHub 仓库对应的目录页面
+                    const fileUrl = isDir 
+                        ? file.html_url 
+                        : `https://${username}.github.io/${repo}/${file.path}`;
+
+                    li.innerHTML = `<span class="icon">${icon}</span><a href="${fileUrl}">${file.name}</a>`;
+                    fileListElement.appendChild(li);
+                });
+
+            } catch (error) {
+                fileListElement.innerHTML = `<div class="error">❌ 错误: ${error.message}</div>`;
+            }
+        }
+
+        loadFiles();
+    </script>
 </body>
 </html>
